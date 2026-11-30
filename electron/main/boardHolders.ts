@@ -6,12 +6,11 @@
 // processes with that node among its open files in /proc. Windows and macOS
 // have no such list without admin rights: an empty list, and the notice
 // names the usual suspects instead. Asked only while the board is busy.
-import { readFile, readdir, readlink } from "node:fs/promises";
+import { readdir, readlink } from "node:fs/promises";
 import { basename, join } from "node:path";
 import type { BoardHolder, BoardHolderKind } from "../../src/desktop/api";
+import { boardDevices, sysRead as read } from "./usbSysfs";
 
-const BOARD_IDS = new Set(["054c:0ce6", "054c:0df2"]);
-const VENDOR_CLASS = "ff";
 const MAX_HOLDERS = 5;
 
 export interface HolderRoots {
@@ -24,36 +23,10 @@ export interface HolderRoots {
 
 const realRoots = (): HolderRoots => ({ sys: "/sys/bus/usb/devices", proc: "/proc", dev: "/dev/bus/usb", self: process.pid, selfExe: process.execPath });
 
-const read = (path: string) =>
-  // error: NOT-WORTH — a sysfs/proc file that's gone or unreadable (another user's process, a device leaving): treated as absent
-  readFile(path, "utf8").then(
-    (s) => s.trim(),
-    () => null,
-  );
-
 // The board's device nodes (/dev/bus/usb/BBB/DDD).
 export async function boardNodes(roots: Pick<HolderRoots, "sys" | "dev">): Promise<string[]> {
-  // error: NOT-WORTH — no sysfs: no node, so no holder is named (the notice still shows)
-  const entries = await readdir(roots.sys).catch(() => [] as string[]);
-  const nodes: string[] = [];
-  // loop: NOT-WORTH — the USB devices on the system (tens), only while the board is busy
-  for (const entry of entries) {
-    if (entry.includes(":")) continue; // an interface, not a device
-    const dir = join(roots.sys, entry);
-    const ids = `${await read(join(dir, "idVendor"))}:${await read(join(dir, "idProduct"))}`;
-    if (!BOARD_IDS.has(ids.toLowerCase())) continue;
-    // error: NOT-WORTH — a device that left meanwhile: skipped
-    const files = await readdir(dir).catch(() => [] as string[]);
-    // loop: NOT-WORTH — one device's few sysfs entries
-    const itfs = files.filter((n) => n.startsWith(`${entry}:`));
-    // loop: NOT-WORTH — a board's 3-5 interfaces
-    const classes = await Promise.all(itfs.map((n) => read(join(dir, n, "bInterfaceClass"))));
-    if (!classes.includes(VENDOR_CLASS)) continue; // a DualSense on a cable has no configurator interface
-    const bus = Number(await read(join(dir, "busnum")));
-    const num = Number(await read(join(dir, "devnum")));
-    if (bus > 0 && num > 0) nodes.push(join(roots.dev, String(bus).padStart(3, "0"), String(num).padStart(3, "0")));
-  }
-  return nodes;
+  // loop: NOT-WORTH — the boards on USB (usually 1), only while the board is busy
+  return (await boardDevices(roots)).map((b) => b.node);
 }
 
 const BROWSERS = /^(chrome|chromium|chromium-browser|google-chrome.*|brave.*|msedge|microsoft-edge.*|opera.*|vivaldi.*|thorium.*|yandex.*)$/i;

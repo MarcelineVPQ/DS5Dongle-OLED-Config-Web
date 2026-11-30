@@ -2168,6 +2168,13 @@
         "full": "Diese Belegung hat keinen Platz für weitere Änderungen.",
         "sixKeys": "Nur sechs Tasten lassen sich gleichzeitig halten."
       },
+      "linuxKeys": {
+        "running": "Tasten und Maus erreichen diesen PC, solange die App läuft.",
+        "runningInfo": "Linux gibt Tastatur und Maus {{device_gen}} keinen Treiber, also tippt die App sie dafür. Lass die App laufen (im Infobereich reicht). Eine Korrektur für Linux selbst ist vorgeschlagen; sobald dein System sie hat, ist das nicht mehr nötig.",
+        "noAccess": "Tasten und Maus brauchen USB-Zugriff auf diesem PC.",
+        "busy": "Ein anderes Programm belegt Tasten und Maus des Controllers.",
+        "failed": "Tasten und Maus konnten auf diesem PC nicht starten."
+      },
       "status": "{{name}} · {{count}} geändert",
       "pick": "Taste",
       "pickHint": "Teil anklicken oder am Controller drücken.",

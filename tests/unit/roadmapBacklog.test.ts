@@ -45,6 +45,7 @@ const BACKLOG_ROW: Record<string, string> = {
   "Community game database": "Community game database",
   "Per-trigger resistance strength": "Per-trigger resistance strength",
   Tension: "Tension (your own adaptive trigger effects",
+  "Keys and mouse on Linux": "Linux: keys and mouse from the controller",
   "Per-controller settings": "Per-controller settings",
   "Edge on-controller profiles": "Edge on-controller profiles",
   "Limited-edition looks": "Limited-edition looks",

@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Fixed
+
+- **Keyboard keys and the mouse from a button layout reach the desktop on Linux** ([#30](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/issues/30)). Linux's DualSense driver also claimed the board's keyboard + mouse interface (it carries Sony's IDs), failed on it, and left it with no driver, so no key or mouse movement arrived. While the app runs (the tray is enough), it now reads that interface itself and types what it reads through Linux's virtual input device (uinput). The button editor says so, or what's missing: **Set up USB access** now also gives the app uinput, the same access Steam's rules give it. A fix for Linux itself has been proposed; on a system that has it, the app sees the interface working and leaves it alone. Button-to-button changes and the gyro as the right stick never needed this.
+
 ## [0.9.5-dev.23] - 2026-11-15
 
 ### Changed

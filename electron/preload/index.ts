@@ -9,6 +9,7 @@ import {
   type DesktopApi,
   type DesktopSettings,
   type FirmwareHoldState,
+  type KeysRelayStatus,
   type MainErrorKey,
   type MainNoticeKey,
   type ProtonProgress,
@@ -65,6 +66,13 @@ const api: DesktopApi = {
   },
   usbAccessInstalled: () => ipcRenderer.invoke(IPC.usbAccessInstalled),
   boardHolders: () => ipcRenderer.invoke(IPC.boardHolders),
+  keysRelayRefresh: () => ipcRenderer.invoke(IPC.keysRelayRefresh),
+  onKeysRelayChanged: (listener) => {
+    const handler = (_event: IpcRendererEvent, status: KeysRelayStatus) => listener(status);
+    // lifetime: OK — removed by the unsubscribe it returns (the caller cleans up on unmount)
+    ipcRenderer.on(IPC.keysRelayChanged, handler);
+    return () => ipcRenderer.removeListener(IPC.keysRelayChanged, handler);
+  },
   setupUsbAccess: () => ipcRenderer.invoke(IPC.setupUsbAccess),
   usbAccessFiles: () => ipcRenderer.invoke(IPC.usbAccessFiles),
   removeUsbAccess: () => ipcRenderer.invoke(IPC.removeUsbAccess),

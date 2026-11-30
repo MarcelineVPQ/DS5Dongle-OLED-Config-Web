@@ -259,6 +259,13 @@ export interface DesktopApi {
   // The programs that have the board open (Linux, read-only from /proc; other
   // systems: none can be named, an empty list). Asked when the board is busy.
   boardHolders(): Promise<BoardHolder[]>;
+  // Linux: keys and mouse from the controller through the app (the kernel
+  // leaves the board's keyboard + mouse interface without a driver; firmware
+  // docs/TENSION_BUTTONS.md 5.6). Asked when a board comes or goes or its keys
+  // and mouse go on or off; other systems: always "off".
+  keysRelayRefresh(): Promise<KeysRelayStatus>;
+  // The relay started or stopped on its own (the board left).
+  onKeysRelayChanged(listener: (status: KeysRelayStatus) => void): () => void;
   // error: SHOWN — desktop.usbAccess.result.* (keyed text, shownText) under Set up USB access
   setupUsbAccess(): Promise<{ ok: boolean; message: string }>;
   // Linux: the files Set up USB access installed that are there now, and
@@ -351,6 +358,14 @@ export interface BoardHolder {
   kind: BoardHolderKind;
 }
 
+// What the Linux keys relay is doing: off (nothing to relay: no board with
+// keys and mouse on, or not Linux), kernel (the kernel handles the interface,
+// nothing to do), running, or why it couldn't start: noUinput (no access to
+// /dev/uinput: Set up USB access), noUsbAccess (no access to the board's USB
+// node: Set up USB access), busy (another program holds the interface),
+// failed (anything else, logged).
+export type KeysRelayStatus = "off" | "kernel" | "running" | "noUinput" | "noUsbAccess" | "busy" | "failed";
+
 export const IPC = {
   reportStatus: "desktop:report-status",
   setTrayIcon: "desktop:set-tray-icon",
@@ -367,6 +382,8 @@ export const IPC = {
   settingsChanged: "desktop:settings-changed",
   usbAccessInstalled: "desktop:usb-access-installed",
   boardHolders: "desktop:board-holders",
+  keysRelayRefresh: "desktop:keys-relay-refresh",
+  keysRelayChanged: "desktop:keys-relay-changed",
   appVersion: "desktop:app-version",
   checkForUpdates: "desktop:check-for-updates",
   getUpdateState: "desktop:get-update-state",

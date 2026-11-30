@@ -85,6 +85,9 @@ export function installUsbRule(resourcesDir: string): Promise<SetupResult> {
   // udevadm.
   const script =
     'command -v udevadm >/dev/null || exit 3; install -m 0644 "$1" "$2" && udevadm control --reload-rules && udevadm trigger --subsystem-match=usb --subsystem-match=hidraw' +
+    // /dev/uinput (the Linux keys relay): load the module so its device exists
+    // (best effort: built in on some kernels), then apply the rule to it alone.
+    " && { modprobe uinput 2>/dev/null; true; } && udevadm trigger --subsystem-match=misc --sysname-match=uinput" +
     ' && { [ -z "$3" ] || { install -m 0644 "$3" "$4" && apparmor_parser -r "$4"; }; }';
   return runPkexec(["/bin/sh", "-c", script, "ds5-setup", source, RULE_DEST, profile, withProfile ? PROFILE_DEST : ""]).then((result) => {
     rmSync(dir, { recursive: true, force: true });

@@ -17,8 +17,13 @@ describe("the USB access rule", () => {
     for (const pid of ["0ce6", "0df2"]) expect(lines).toContain(`KERNEL=="hidraw*", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="${pid}", TAG+="uaccess"`);
   });
 
-  it("the setup reloads the usb and hidraw devices", () => {
+  it("covers /dev/uinput for the keys relay (issue #30), the same line as Steam's rule", () => {
+    expect(lines).toContain('KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"');
+  });
+
+  it("the setup reloads the usb and hidraw devices, and uinput on its own", () => {
     const setup = readFileSync(new URL("../../electron/main/linuxSetup.ts", import.meta.url), "utf8");
     expect(setup).toContain("udevadm trigger --subsystem-match=usb --subsystem-match=hidraw");
+    expect(setup).toContain("udevadm trigger --subsystem-match=misc --sysname-match=uinput");
   });
 });

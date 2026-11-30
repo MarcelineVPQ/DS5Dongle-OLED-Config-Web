@@ -37,7 +37,7 @@ import type { ApplyResult, GamesReport, LauncherId, RestartList } from "../../sr
 import { BACKUP_ID } from "./games/backup";
 import { SettingUpdate } from "./settings";
 import { logged } from "../../src/errorText";
-import { BAD_REQUEST, type BoardHolder, type SaveOledResult } from "../../src/desktop/api";
+import { BAD_REQUEST, type BoardHolder, type KeysRelayStatus, type SaveOledResult } from "../../src/desktop/api";
 import { OledImageSchema, OledPngSchema, type OledImage } from "./oledShare";
 
 // A request from our own page that doesn't fit its schema is an app bug: the
@@ -144,6 +144,7 @@ export interface IpcHandlers {
   setSetting: <K extends keyof DesktopSettings>(key: K, value: DesktopSettings[K]) => DesktopSettings;
   usbAccessInstalled: () => boolean;
   boardHolders: () => Promise<BoardHolder[]>;
+  keysRelayRefresh: () => Promise<KeysRelayStatus>;
   // error: SHOWN — desktop.usbAccess.result.* (keyed text) under Set up USB access (UsbAccessSetup)
   setupUsbAccess: () => Promise<{ ok: boolean; message: string }>;
   usbAccessFiles: () => string[];
@@ -274,6 +275,7 @@ export function registerIpc(h: IpcHandlers): void {
   });
 
   invoke(IPC.boardHolders, h.boardHolders);
+  invoke(IPC.keysRelayRefresh, h.keysRelayRefresh);
   invoke(IPC.gamesScan, h.gamesScan);
   invoke(IPC.gamesBackups, h.gamesBackups);
   invoke(IPC.gamesRunningLaunchers, h.gamesRunningLaunchers);

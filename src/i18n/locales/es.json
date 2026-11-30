@@ -2168,6 +2168,13 @@
         "full": "Esta distribución no tiene sitio para más cambios.",
         "sixKeys": "Solo se pueden mantener seis teclas a la vez."
       },
+      "linuxKeys": {
+        "running": "Teclas y ratón llegan a este PC mientras la app funciona.",
+        "runningInfo": "Linux no da controlador al teclado y ratón {{device_de}}, así que la app los escribe. Mantén la app abierta (en la bandeja basta). Se ha propuesto un arreglo para el propio Linux; cuando tu sistema lo tenga, esto ya no hará falta.",
+        "noAccess": "Teclas y ratón necesitan acceso USB en este PC.",
+        "busy": "Otro programa ocupa las teclas y el ratón del mando.",
+        "failed": "Teclas y ratón no pudieron empezar en este PC."
+      },
       "status": "{{name}} · {{count}} cambiados",
       "pick": "Botón",
       "pickHint": "Haz clic en una pieza o púlsala en el mando.",

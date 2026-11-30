@@ -2168,6 +2168,13 @@
         "full": "Cette disposition n'a plus de place pour des changements.",
         "sixKeys": "Six touches au plus peuvent être tenues à la fois."
       },
+      "linuxKeys": {
+        "running": "Clavier et souris arrivent sur ce PC tant que l'app tourne.",
+        "runningInfo": "Linux ne donne aucun pilote au clavier et à la souris {{device_de}}, alors l'app les tape à sa place. Laissez l'app ouverte (dans la zone de notification suffit). Un correctif pour Linux lui-même a été proposé ; quand votre système l'aura, ce ne sera plus nécessaire.",
+        "noAccess": "Clavier et souris ont besoin de l'accès USB sur ce PC.",
+        "busy": "Un autre programme occupe le clavier et la souris de la manette.",
+        "failed": "Clavier et souris n'ont pas pu démarrer sur ce PC."
+      },
       "status": "{{name}} · {{count}} modifiée(s)",
       "pick": "Touche",
       "pickHint": "Clique une pièce ou appuie dessus sur la manette.",

@@ -45,6 +45,8 @@ import { isAllowedExternalUrl } from "./urls";
 import { copyOledImage, saveOledImage } from "./oledShare";
 import { writeFileAtomic } from "./games/backup";
 import { boardHolders } from "./boardHolders";
+import { KeysRelay } from "./keysRelay/keysRelay";
+import { linuxRelayIo } from "./keysRelay/linuxIo";
 import { holdAppImageMountUntilExit } from "./appImageQuit";
 import { gpuCrashWatcher } from "./gpuCrash";
 
@@ -86,6 +88,10 @@ let syncVolumeKeeper: () => void = () => undefined;
 // headsetStereo setting is on (set in start()).
 // lifetime: NOT-WORTH — one per app; its pactl watcher runs only while the setting is on (stop() when it's turned off)
 let headsetProfile: HeadsetProfile | null = null;
+// Linux: the board's keys and mouse typed through uinput while the app runs
+// (keysRelay/keysRelay.ts, issue #30). Null elsewhere.
+// lifetime: OK — stopped at will-quit; each board's relay ends when the board leaves
+const keysRelay: KeysRelay | null = process.platform === "linux" ? new KeysRelay(linuxRelayIo, undefined, (status) => mainWindow?.webContents.send(IPC.keysRelayChanged, status)) : null;
 let syncHeadsetProfile: () => void = () => undefined;
 
 applyLinuxWorkarounds();
@@ -556,6 +562,7 @@ function start(): void {
     },
     usbAccessInstalled: () => usbRuleInstalled(resourcesDir),
     boardHolders: () => boardHolders(),
+    keysRelayRefresh: () => keysRelay?.refresh() ?? Promise.resolve("off" as const),
     setupUsbAccess: () => installUsbRule(resourcesDir),
     usbAccessFiles: () => usbAccessFiles(),
     removeUsbAccess: () => removeUsbRule(),
@@ -610,6 +617,9 @@ function start(): void {
   app.on("will-quit", () => {
     stopPalette();
     headsetProfile?.stop(); // its pactl child ends with the app
+    // The relay lets go of every key and the board's interface; if the app is
+    // gone first, closing its fds does the same in the kernel.
+    keysRelay?.stop().catch(logged("keys relay: stop at quit"));
     if (!sessionEnding) updater.installOnQuit();
     // Linux AppImage: the mount stays until Chromium's processes are gone (no SIGBUS on the way out).
     holdAppImageMountUntilExit();

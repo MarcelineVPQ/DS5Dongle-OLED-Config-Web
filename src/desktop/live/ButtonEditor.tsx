@@ -57,6 +57,7 @@ import { heldMods, keyForCode, MOD_CODES } from "../../protocol/keys";
 import { BusyButton, InfoTip, Row, Segmented, Slider, Toggle } from "../controls";
 import { SectionGroup } from "../accordion/Section";
 import Notice from "../Notice";
+import UsbAccessSetup from "../UsbAccessSetup";
 import { useNoticeTasks } from "../notices";
 import { useBoardDrafts } from "./boardDrafts";
 import { changedLine, layerName, PART_SOURCE, sourceName, targetName } from "./buttonWords";
@@ -319,7 +320,8 @@ export function ButtonAssignments({
 export function KeysReconnect({ bridge }: { bridge: UseDs5BridgeResult }) {
   const { t } = useTranslation();
   const flags = bridge.identity?.keysMouseFlags ?? 0;
-  if ((flags & KEYS_MOUSE_FLAGS.saved) === 0 || (flags & KEYS_MOUSE_FLAGS.up) !== 0 || bridge.operation === "reconnecting") return null;
+  if ((flags & KEYS_MOUSE_FLAGS.up) !== 0) return <KeysLinux bridge={bridge} />;
+  if ((flags & KEYS_MOUSE_FLAGS.saved) === 0 || bridge.operation === "reconnecting") return null;
   return (
     <Notice
       action={
@@ -331,6 +333,47 @@ export function KeysReconnect({ bridge }: { bridge: UseDs5BridgeResult }) {
       {t("desktop.buttons.warn.reconnect")}
     </Notice>
   );
+}
+
+// Linux, keys and mouse on the bus: the kernel leaves the board's keyboard +
+// mouse interface without a driver, so the app types them while it runs
+// (firmware docs/TENSION_BUTTONS.md 5.6, issue #30). Says so while it does,
+// and what stops it otherwise, with the fix (page rule 7). Nothing on other
+// systems, or when the kernel handles the interface itself.
+function KeysLinux({ bridge }: { bridge: UseDs5BridgeResult }) {
+  const { t } = useTranslation();
+  const s = bridge.keysRelay;
+  if (s === "running")
+    return (
+      <p className="dk-hint">
+        {t("desktop.buttons.linuxKeys.running")} <InfoTip text={t("desktop.buttons.linuxKeys.runningInfo")} />
+      </p>
+    );
+  if (s === "noUinput" || s === "noUsbAccess")
+    return (
+      <Notice error action={<UsbAccessSetup variant="inline" onDone={bridge.refreshKeysRelay} />}>
+        {t("desktop.buttons.linuxKeys.noAccess")}
+      </Notice>
+    );
+  if (s === "busy" || s === "failed")
+    return (
+      <Notice
+        error
+        action={
+          <BusyButton
+            onClick={() => {
+              bridge.refreshKeysRelay();
+              return Promise.resolve();
+            }}
+          >
+            {t("desktop.boardBusy.retry")}
+          </BusyButton>
+        }
+      >
+        {t(s === "busy" ? "desktop.buttons.linuxKeys.busy" : "desktop.buttons.linuxKeys.failed")}
+      </Notice>
+    );
+  return null;
 }
 
 // Press a key = mapped: while a button is picked, a key pressed on the PC's

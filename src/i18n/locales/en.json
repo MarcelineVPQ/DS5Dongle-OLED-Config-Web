@@ -2167,6 +2167,13 @@
         "full": "This layout has no room for more changes.",
         "sixKeys": "Only six keys can be held at once."
       },
+      "linuxKeys": {
+        "running": "Keys and mouse reach this PC while the app runs.",
+        "runningInfo": "Linux gives no driver to the keyboard and mouse of {{device}}, so the app types them for it. Keep the app running (the tray is enough). A fix for Linux itself has been proposed; once your system has it, this isn't needed.",
+        "noAccess": "Keys and mouse need USB access on this PC.",
+        "busy": "Another program holds the controller's keys and mouse.",
+        "failed": "Keys and mouse couldn't start on this PC."
+      },
       "status": "{{name}} · {{count}} changed",
       "pick": "Button",
       "pickHint": "Click a part, or press it on the controller.",

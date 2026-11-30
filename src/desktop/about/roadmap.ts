@@ -296,6 +296,14 @@ export const ROADMAP: RoadmapItem[] = [
   // In progress
   {
     column: "progress",
+    title: "Keys and mouse on Linux",
+    text: "Keyboard keys and the mouse from your button layouts reach Linux too: the app types them while it runs, and a fix for Linux itself has been proposed.",
+    areas: ["buttons"],
+    platform: "linux",
+    high: true,
+  },
+  {
+    column: "progress",
     title: "More controller colors",
     text: "Colors for finer parts (touch pad, directional buttons, PS button, Edge back buttons), saved per controller, and the special editions' own colors.",
     areas: ["controller"],

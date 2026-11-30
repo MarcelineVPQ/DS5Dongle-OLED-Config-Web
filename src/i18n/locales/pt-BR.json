@@ -2168,6 +2168,13 @@
         "full": "Este layout não tem espaço para mais mudanças.",
         "sixKeys": "Só seis teclas podem ficar seguradas ao mesmo tempo."
       },
+      "linuxKeys": {
+        "running": "Teclas e mouse chegam a este PC enquanto o app roda.",
+        "runningInfo": "O Linux não dá driver ao teclado e mouse {{device_de}}, então o app os digita. Mantenha o app aberto (na bandeja basta). Uma correção para o próprio Linux foi proposta; quando seu sistema tiver, isso não será mais necessário.",
+        "noAccess": "Teclas e mouse precisam de acesso USB neste PC.",
+        "busy": "Outro programa está usando as teclas e o mouse do controle.",
+        "failed": "Teclas e mouse não conseguiram iniciar neste PC."
+      },
       "status": "{{name}} · {{count}} alterados",
       "pick": "Botão",
       "pickHint": "Clique numa peça ou aperte-a no controle.",

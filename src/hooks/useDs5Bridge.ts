@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { causeText } from "../desktop/shownError";
 import { useTranslation } from "react-i18next";
-import { type BridgeIdentity, Ds5BridgeClient, FEATURES3, type FirmwareIdentity, type OledPadButton, sameIdentity, supportsFeature3 } from "../protocol/bridgeClient";
+import { type BridgeIdentity, Ds5BridgeClient, FEATURES3, type FirmwareIdentity, KEYS_MOUSE_FLAGS, type OledPadButton, sameIdentity, supportsFeature3 } from "../protocol/bridgeClient";
 import { type BoardEntry, type BoardSummary, OTHER_BOARDS_MS, entryTransport, lastBoardId, listBoards, pickBoard, readSummaries, rememberBoard, rememberKey, summaryOf } from "./boards";
 import { ConfigBody, DEFAULT_CONFIG, ConfigValidationIssue, configsEqual, normalizeConfig, validateConfig } from "../protocol/config";
 import { WebUsbTransport, isDongle, webUsbAvailable } from "../protocol/webUsbTransport";
@@ -10,7 +10,7 @@ import { DeviceGoneError, type Ds5Transport } from "../protocol/transport";
 import { simulatedBoard } from "../desktop/devPreview";
 import { KeyedError, logged } from "../errorText";
 import { isWindowShown } from "../desktop/useWindowShown";
-import type { BoardHolder } from "../desktop/api";
+import type { BoardHolder, KeysRelayStatus } from "../desktop/api";
 
 // While the window is hidden, an animated lightbar (rainbow, breathing, a
 // charging pulse) changes the identity on every 1 s poll, and each change
@@ -112,6 +112,12 @@ export interface UseDs5BridgeResult {
   selectBoard: (key: string) => Promise<void>;
   // Flash a board's "THIS ONE" screen (protocol 1.20; older firmware: nothing).
   identifyBoard: (key: string) => Promise<void>;
+  // Linux: keys and mouse from the controller typed by the app while it runs
+  // (the kernel leaves the board's keyboard + mouse interface without a
+  // driver; firmware docs/TENSION_BUTTONS.md 5.6). "off" on other systems.
+  keysRelay: KeysRelayStatus;
+  // Look again (after Set up USB access gave the app /dev/uinput).
+  refreshKeysRelay: () => void;
 }
 
 // How long a board that left USB on purpose (BOOTSEL for an update, a
@@ -168,6 +174,7 @@ export function useDs5Bridge(): UseDs5BridgeResult {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<{ holders: BoardHolder[] } | null>(null);
   const [notAnswering, setNotAnswering] = useState(false);
+  const [keysRelay, setKeysRelay] = useState<KeysRelayStatus>("off");
   const busyRef = useRef(busy);
   // lifetime: OK — acquires nothing (mirrors the busy state into a ref)
   useEffect(() => {
@@ -767,6 +774,21 @@ export function useDs5Bridge(): UseDs5BridgeResult {
     return () => clearTimeout(timer);
   }, [client, autoConnect]);
 
+  // Linux keys relay: main looks again whenever the board's keyboard + mouse
+  // interface may have come or gone (a board on screen changes, keys and
+  // mouse go on or off after a Save's reconnect), and says when a relay ends
+  // on its own (the board left).
+  const keysUp = ((identity?.keysMouseFlags ?? 0) & KEYS_MOUSE_FLAGS.up) !== 0;
+  const refreshKeysRelay = useCallback(() => {
+    window.desktop?.keysRelayRefresh?.().then(setKeysRelay).catch(logged("keys relay refresh (the notice keeps the last status)"));
+  }, []);
+  // lifetime: OK — cleanup: the unsubscribe it returns (unmount)
+  useEffect(() => window.desktop?.onKeysRelayChanged?.(setKeysRelay), []);
+  // lifetime: OK — acquires nothing (one IPC call per change)
+  useEffect(() => {
+    if (window.desktop?.platform === "linux") refreshKeysRelay();
+  }, [keysUp, currentKey, refreshKeysRelay]);
+
   return {
     supported,
     client,
@@ -809,5 +831,7 @@ export function useDs5Bridge(): UseDs5BridgeResult {
     currentBoard: currentKey,
     selectBoard,
     identifyBoard,
+    keysRelay,
+    refreshKeysRelay,
   };
 }
