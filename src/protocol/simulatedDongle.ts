@@ -15,6 +15,7 @@ import {
   CONFIG_BODY_SIZE_V17,
   CONFIG_BODY_SIZE_V22,
   CONFIG_BODY_SIZE_V24,
+  CONFIG_BODY_SIZE_V25,
   DEFAULT_CONFIG,
   decodeConfigBody,
   encodeConfigBody,
@@ -236,7 +237,7 @@ export class SimulatedDongle implements Ds5Transport {
   // protocol 1.13 (trigger reduction ... status pin mode), 1.16's mic level
   // and 1.17's echo cancellation, 1.22's audio report choice and dock
   // disconnect, 1.24's keys and mouse (a body only as long as the simulated protocol's is read or written).
-  tail = encodeConfigBody(DEFAULT_CONFIG, true, true, true, true, true, true).slice(CONFIG_BODY_SIZE_SPLIT);
+  tail = encodeConfigBody(DEFAULT_CONFIG, true, true, true, true, true, true, true).slice(CONFIG_BODY_SIZE_SPLIT);
   flashTail = this.tail.slice();
   private get v13() {
     return this.minor >= 13;
@@ -254,6 +255,10 @@ export class SimulatedDongle implements Ds5Transport {
   private get v24() {
     return this.minor >= 24;
   }
+  // Protocol 1.25: the OLED's 180° turn (body 55).
+  private get v25() {
+    return this.minor >= 25;
+  }
   private get features5() {
     return this.opts.features5 ?? 0x7f;
   }
@@ -268,6 +273,7 @@ export class SimulatedDongle implements Ds5Transport {
   }
   // Config_body's size at this protocol (identity [6]).
   private get bodySize() {
+    if (this.v25) return CONFIG_BODY_SIZE_V25;
     if (this.v24) return CONFIG_BODY_SIZE_V24;
     if (this.v22) return CONFIG_BODY_SIZE_V22;
     return this.v17 ? CONFIG_BODY_SIZE_V17 : this.v16 ? CONFIG_BODY_SIZE_V16 : this.v13 ? CONFIG_BODY_SIZE_V13 : this.split ? CONFIG_BODY_SIZE_SPLIT : CONFIG_BODY_SIZE + 1;
@@ -1034,7 +1040,7 @@ export class SimulatedDongle implements Ds5Transport {
     } else if (func === 0x09) {
       this.config = encodeConfigBody(DEFAULT_CONFIG);
       this.flashConfig = this.config.slice();
-      this.tail = encodeConfigBody(DEFAULT_CONFIG, true, true, true, true, true, true).slice(CONFIG_BODY_SIZE_SPLIT);
+      this.tail = encodeConfigBody(DEFAULT_CONFIG, true, true, true, true, true, true, true).slice(CONFIG_BODY_SIZE_SPLIT);
       this.flashTail = this.tail.slice();
       this.powerFlags = 0x01;
       this.hostGen++;
@@ -1065,7 +1071,7 @@ export class SimulatedDongle implements Ds5Transport {
 
   // The whole config body in RAM (config + narrator + right grip + tail).
   private body(): ConfigBody {
-    const whole = new Uint8Array(CONFIG_BODY_SIZE_V24);
+    const whole = new Uint8Array(CONFIG_BODY_SIZE_V25);
     whole.set(this.config, 0);
     whole[CONFIG_BODY_SIZE] = this.narrator;
     whole.set(this.rightGain, CONFIG_BODY_SIZE + 1);
@@ -1080,7 +1086,7 @@ export class SimulatedDongle implements Ds5Transport {
     powerFlags: () => this.powerFlags,
     save: (body, power) => {
       if (this.opts.saveFails) return false;
-      const e = encodeConfigBody(body, true, true, true, true, true, true);
+      const e = encodeConfigBody(body, true, true, true, true, true, true, true);
       this.config = e.slice(0, CONFIG_BODY_SIZE);
       this.rightGain = e.slice(CONFIG_BODY_SIZE + 1, CONFIG_BODY_SIZE_SPLIT);
       this.tail = e.slice(CONFIG_BODY_SIZE_SPLIT);

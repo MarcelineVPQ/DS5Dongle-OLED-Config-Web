@@ -50,11 +50,13 @@ export const SETTINGS_ITEMS: readonly Item[] = [
   { label: "Disconnect", bool: "disableInactiveDisconnect", names: DISABLED },
   { label: "Idle time", num: "inactiveTime", lo: 10, hi: 60, step: 5, unit: "min" },
   { label: "Drop on dock", bool: "disconnectOnDock" },
+  { label: "Keys+mouse", bool: "keysMouse" },
   // Screen & lights
   { label: "Screen dim", num: "screenDimTimeout", lo: 0, hi: 250, step: 1, unit: "min", fmt: "off0" },
   { label: "Screen off", num: "screenOffTimeout", lo: 0, hi: 250, step: 1, unit: "min", fmt: "off0" },
   { label: "Wake on input", bool: "controllerWakesDisplay" },
   { label: "Status LED", bool: "disablePicoLed", names: DISABLED },
+  { label: "Rotate 180", bool: "oledRotate" },
   // PC sleep
   { label: "Turn off ctrl", power: POWER_SLEEP_CONTROLLER_OFF },
   { label: "PS wakes PC", power: POWER_PS_WAKES_PC },
@@ -66,10 +68,10 @@ export const SETTINGS_ITEMS: readonly Item[] = [
 export const SETTINGS_GROUPS: readonly { name: string; first: number; count: number }[] = [
   { name: "Haptics/trigger", first: 0, count: 6 },
   { name: "Audio", first: 6, count: 10 },
-  { name: "Connection", first: 16, count: 5 },
-  { name: "Screen & lights", first: 21, count: 4 },
-  { name: "PC sleep", first: 25, count: 2 },
-  { name: "Reset", first: 27, count: 2 },
+  { name: "Connection", first: 16, count: 6 },
+  { name: "Screen & lights", first: 22, count: 5 },
+  { name: "PC sleep", first: 27, count: 2 },
+  { name: "Reset", first: 29, count: 2 },
 ];
 const MENU_FOOTER = "X=open  Tri=save";
 const PAGE_FOOTER = "O=back  Tri=save";

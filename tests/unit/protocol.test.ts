@@ -20,6 +20,7 @@ import {
   CONFIG_BODY_SIZE_V17,
   CONFIG_BODY_SIZE_V22,
   CONFIG_BODY_SIZE_V24,
+  CONFIG_BODY_SIZE_V25,
   DEFAULT_CONFIG,
   MIC_LEVEL_MAX,
   decodeConfigBody,
@@ -125,6 +126,21 @@ describe("config codec (firmware Config_body, 37 bytes)", () => {
     // 1.22 / 1.23 firmware's body (53 bytes): off, and not sent to it.
     expect(decodeConfigBody(bytes.subarray(0, 53)).keysMouse).toBe(false);
     expect(encodeConfigBody(cfg, true, true, true, true, true).length).toBe(CONFIG_BODY_SIZE_V22);
+  });
+
+  it("carries protocol 1.25's OLED turn at byte 54 (55 bytes, issue #28); 0xFF from older firmware reads as not turned", () => {
+    const cfg = normalizeConfig({ ...DEFAULT_CONFIG, keysMouse: true, oledRotate: true });
+    const bytes = encodeConfigBody(cfg, true, true, true, true, true, true, true);
+    expect(bytes.length).toBe(CONFIG_BODY_SIZE_V25);
+    expect([bytes[53], bytes[54]]).toEqual([1, 1]);
+    expect(decodeConfigBody(bytes)).toEqual(cfg);
+    expect(encodeConfigBody(DEFAULT_CONFIG, false, false, false, false, false, false, true)[54]).toBe(0); // as mounted by default
+    const erased = bytes.slice();
+    erased[54] = 0xff;
+    expect(decodeConfigBody(erased).oledRotate).toBe(false);
+    // 1.24 firmware's body (54 bytes): not turned, and not sent to it.
+    expect(decodeConfigBody(bytes.subarray(0, 54)).oledRotate).toBe(false);
+    expect(encodeConfigBody(cfg, true, true, true, true, true, true).length).toBe(CONFIG_BODY_SIZE_V24);
   });
 
   it("checks the mic level's range", () => {

@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Added
+
+- **Turn the OLED screen 180°** ([#28](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/issues/28), firmware protocol 1.25). For a board whose cable comes from the other side: the board's page → OLED screen → **Turn the screen 180°**. Every screen on the board turns, and KEY0 and KEY1 swap so each stays next to its hint. It's saved on your board like its other settings, so it stays turned without the app, and the live screen in the app stays upright. Shown with firmware that has it.
+
 ### Fixed
 
 - **Keyboard keys and the mouse from a button layout reach the desktop on Linux** ([#30](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/issues/30)). Linux's DualSense driver also claimed the board's keyboard + mouse interface (it carries Sony's IDs), failed on it, and left it with no driver, so no key or mouse movement arrived. While the app runs (the tray is enough), it now reads that interface itself and types what it reads through Linux's virtual input device (uinput). The button editor says so, or what's missing: **Set up USB access** now also gives the app uinput, the same access Steam's rules give it. A fix for Linux itself has been proposed; on a system that has it, the app sees the interface working and leaves it alone. Button-to-button changes and the gyro as the right stick never needed this.

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FEATURES2, FEATURES3, FEATURES4, POWER_FLAGS, supportsFeature2, supportsFeature3, supportsFeature4 } from "../../protocol/bridgeClient";
+import { FEATURES2, FEATURES3, FEATURES4, POWER_FLAGS, supportsFeature2, supportsFeature3, supportsFeature4, supportsOledRotate } from "../../protocol/bridgeClient";
 import type { UseDs5BridgeResult } from "../../hooks/useDs5Bridge";
 import {
   AUDIO_BUFFER_MAX,
@@ -468,6 +468,9 @@ export function DisplaySection(props: SectionProps) {
         onChange={(v) => set("screenOffTimeout", v)}
       />
       <Toggle label={t("desktop.settings.controllerWakes", "Controller input wakes the screen")} value={d.controllerWakesDisplay} onChange={(v) => set("controllerWakesDisplay", v)} />
+      {supportsOledRotate(props.bridge.identity) && (
+        <Toggle label={t("desktop.settings.oledRotate")} info={t("desktop.settings.oledRotateInfo")} value={d.oledRotate} onChange={(v) => set("oledRotate", v)} />
+      )}
     </>
   );
 }

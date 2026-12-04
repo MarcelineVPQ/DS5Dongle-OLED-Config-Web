@@ -134,6 +134,8 @@
       "brightness": "亮度",
       "zeroOff": "0 = 从不",
       "controllerWakes": "控制器输入时唤醒屏幕",
+      "oledRotate": "屏幕旋转 180°",
+      "oledRotateInfo": "适用于数据线从另一侧接入的开发板。所有画面都会旋转，KEY0 和 KEY1 也会互换，让每个按键仍在其提示旁边。这里的实时画面保持正向。",
       "usbHint": "需在重新连接 USB 后生效(电脑会看到 {{device}} 拔出并重新插入)。",
       "speakerLevel": "音量（控制器的扬声器）",
       "speakerLevelSub": "0 = 不变；高于 0 会增益并可能削波",

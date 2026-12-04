@@ -312,15 +312,16 @@ describe("keys and mouse from the controller (protocol 1.24, TENSION_BUTTONS.md 
     const dongle = new FakeDongle();
     const client = new Ds5BridgeClient(dongle);
     let id = await client.identity();
-    expect(id.configBodyLength).toBe(54);
+    expect(id.configBodyLength).toBe(55);
     expect(client.configV24).toBe(true);
+    expect(client.configV25).toBe(true);
     expect(id.keysMouseFlags).toBe(0);
     const cfg = await client.readConfig();
     expect(cfg.keysMouse).toBe(false);
     const sets = dongle.sets.length;
     await client.applyConfig({ ...cfg, keysMouse: true });
     const sent = dongle.sets.slice(sets).find((p) => p[0] === 0x01)!;
-    expect([sent.length, sent[1 + 53]]).toEqual([1 + 54, 1]);
+    expect([sent.length, sent[1 + 53]]).toEqual([1 + 55, 1]);
     expect((await client.readConfig()).keysMouse).toBe(true);
     expect((await client.identity()).keysMouseFlags).toBe(0); // in RAM only: not saved yet
     await client.saveToFlash();

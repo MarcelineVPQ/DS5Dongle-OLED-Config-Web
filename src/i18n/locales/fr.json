@@ -134,6 +134,8 @@
       "brightness": "Luminosité",
       "zeroOff": "0 = jamais",
       "controllerWakes": "La manette réveille l'écran",
+      "oledRotate": "Tourner l'écran de 180°",
+      "oledRotateInfo": "Pour une carte dont le câble arrive de l'autre côté. Tous les écrans tournent, et KEY0 et KEY1 s'échangent pour que chacune reste à côté de son indication. L'écran en direct ici reste à l'endroit.",
       "usbHint": "Pris en compte après Reconnecter USB (le PC voit {{device}} se débrancher puis se rebrancher).",
       "speakerLevel": "Volume (haut-parleur de la manette)",
       "speakerLevelSub": "0 = inchangé ; au-dessus de 0, amplifie et peut saturer",

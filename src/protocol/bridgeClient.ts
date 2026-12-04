@@ -1,6 +1,6 @@
 // High-level client for the dongle's configurator protocol (firmware src/cmd.cpp),
 // over any Ds5Transport. Report payloads here never include the report-id byte.
-import { CONFIG_BODY_SIZE, CONFIG_BODY_SIZE_V24, type ConfigBody, decodeConfigBody, encodeConfigBody } from "./config";
+import { CONFIG_BODY_SIZE, CONFIG_BODY_SIZE_V25, type ConfigBody, decodeConfigBody, encodeConfigBody } from "./config";
 import { CALIB_BODY_SIZE, CALIB_PROTO_VER, decodeCalibration, encodeCalibration, type Calibration } from "./calibration";
 import { CURVE_PROTO_VER, CURVE_REPORT_BYTES, type CurvesReport, decodeCurvesReport, encodeCurve, isValidCurve, type StickCurve } from "./stickCurve";
 import { REMAP_EXTRA_COUNT, type RemapState, decodeRemapFromConfigReport, encodeRemapSet, isValidExtra } from "./remap";
@@ -132,7 +132,7 @@ export const SUPPORTED_PROTO_MAJOR = 1;
 // under it): the firmware's PICO_PROTO_MINOR (src/cmd.h), checked against the
 // firmware repo by tests/unit/protocolLockstep.test.ts. The simulated board
 // (the tests' fake) speaks it unless told otherwise.
-export const PROTOCOL_MINOR_KNOWN = 24;
+export const PROTOCOL_MINOR_KNOWN = 25;
 
 export const IDENTITY_FEATURES = {
   remap: 0x01,
@@ -299,6 +299,12 @@ export const supportsSetButtons = (identity: BridgeIdentity | null) => supportsT
 // [58] bit 4 (which the key targets bring; firmware c7a9688 sends [58] = 0).
 export const KEYS_MOUSE_BODY = 54;
 export const supportsKeysMouse = (identity: BridgeIdentity | null) => !!identity && (identity.protoMajor > 1 || identity.protoMinor >= BUTTONS_MINOR) && identity.configBodyLength >= KEYS_MOUSE_BODY;
+// Protocol 1.25 (issue #28): the OLED's 180° turn, the body's byte 54,
+// announced by the minor and the 55-byte body (identity [6]); no feature bit.
+export const OLED_ROTATE_MINOR = 25;
+export const OLED_ROTATE_BODY = 55;
+export const supportsOledRotate = (identity: BridgeIdentity | null) =>
+  !!identity && (identity.protoMajor > 1 || identity.protoMinor >= OLED_ROTATE_MINOR) && identity.configBodyLength >= OLED_ROTATE_BODY;
 
 export interface BridgeIdentity {
   protoMajor: number;
@@ -607,6 +613,12 @@ export class Ds5BridgeClient {
     return !!p && (p.major > 1 || p.minor >= BUTTONS_MINOR) && p.bodyLength >= KEYS_MOUSE_BODY;
   }
 
+  // Protocol 1.25+ with the 55-byte body: the OLED's 180° turn (supportsOledRotate).
+  get configV25(): boolean {
+    const p = this.protocol;
+    return !!p && (p.major > 1 || p.minor >= OLED_ROTATE_MINOR) && p.bodyLength >= OLED_ROTATE_BODY;
+  }
+
   // Protocol 1.18+: KEY0 / KEY1 can be pressed from the app (0xF6 0x18).
   get oledKeys(): boolean {
     const p = this.protocol;
@@ -692,12 +704,12 @@ export class Ds5BridgeClient {
 
   async readConfig(): Promise<ConfigBody> {
     // The whole body: older firmware answers its own (shorter) body to this.
-    return decodeConfigBody(await this.transport.getReport(REPORT.config, CONFIG_BODY_SIZE_V24));
+    return decodeConfigBody(await this.transport.getReport(REPORT.config, CONFIG_BODY_SIZE_V25));
   }
 
   // Applies to the dongle's RAM; takes effect immediately. saveToFlash() persists.
   async applyConfig(config: ConfigBody): Promise<void> {
-    const body = encodeConfigBody(config, this.splitHaptics, this.configTail, this.micLevel, this.echoCancel, this.configV22, this.configV24);
+    const body = encodeConfigBody(config, this.splitHaptics, this.configTail, this.micLevel, this.echoCancel, this.configV22, this.configV24, this.configV25);
     await this.command(FUNC.applyConfig, [...body]);
   }
 

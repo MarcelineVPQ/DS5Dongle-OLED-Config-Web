@@ -134,6 +134,8 @@
       "brightness": "Brilho",
       "zeroOff": "0 = nunca",
       "controllerWakes": "Usar o controle reativa a tela",
+      "oledRotate": "Girar a tela 180°",
+      "oledRotateInfo": "Para uma placa com o cabo do outro lado. Todas as telas giram, e KEY0 e KEY1 trocam para que cada uma fique ao lado da sua indicação. A tela ao vivo aqui continua em pé.",
       "usbHint": "Entram em vigor após Reconectar USB (o PC vê {{device}} ser desconectado e reconectado).",
       "speakerLevel": "Volume (alto-falante do controle)",
       "speakerLevelSub": "0 = sem alteração; acima de 0 amplifica e pode distorcer",

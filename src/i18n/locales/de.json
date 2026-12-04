@@ -134,6 +134,8 @@
       "brightness": "Helligkeit",
       "zeroOff": "0 = nie",
       "controllerWakes": "Controller-Eingabe weckt das Display",
+      "oledRotate": "Display um 180° drehen",
+      "oledRotateInfo": "Für ein Board, dessen Kabel von der anderen Seite kommt. Jede Ansicht dreht sich, und KEY0 und KEY1 tauschen, damit jede Taste neben ihrem Hinweis bleibt. Das Live-Display hier bleibt aufrecht.",
       "usbHint": "Wird erst nach „USB neu verbinden“ wirksam (der PC sieht {{device_akk}} kurz ab- und wieder angesteckt).",
       "speakerLevel": "Lautstärke (Lautsprecher für Controller)",
       "speakerLevelSub": "0 = unverändert; über 0 verstärkt und kann übersteuern",

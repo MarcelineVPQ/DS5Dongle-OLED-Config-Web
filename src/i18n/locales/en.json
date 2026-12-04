@@ -133,6 +133,8 @@
       "brightness": "Brightness",
       "zeroOff": "0 = never",
       "controllerWakes": "Controller input wakes the screen",
+      "oledRotate": "Turn the screen 180°",
+      "oledRotateInfo": "For a board whose cable comes from the other side. Every screen turns, and KEY0 and KEY1 swap so each stays next to its hint. The live screen here stays upright.",
       "usbHint": "These take effect after Reconnect USB (the PC sees {{device}} unplug and replug).",
       "speakerLevel": "Volume (Speaker for Controller)",
       "speakerLevelSub": "0 = unchanged; above 0 boosts and can clip",

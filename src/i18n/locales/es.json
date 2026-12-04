@@ -134,6 +134,8 @@
       "brightness": "Brillo",
       "zeroOff": "0 = nunca",
       "controllerWakes": "Usar el mando activa la pantalla",
+      "oledRotate": "Girar la pantalla 180°",
+      "oledRotateInfo": "Para una placa cuyo cable llega por el otro lado. Todas las pantallas giran, y KEY0 y KEY1 se intercambian para que cada una siga junto a su indicación. La pantalla en vivo de aquí sigue derecha.",
       "usbHint": "Se aplican tras Reconectar USB (el PC ve {{device}} desconectarse y reconectarse).",
       "speakerLevel": "Volumen (altavoz para mando)",
       "speakerLevelSub": "0 = sin cambios; por encima de 0 amplifica y puede saturar",
