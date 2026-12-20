@@ -36,6 +36,6 @@ echo "pre-push: every static check passed"
 changed=$(git diff --name-only --diff-filter=d origin/master...HEAD -- 'src/**' 'electron/**' 'tests/**' | grep -E '\.(ts|tsx|mts|mjs)$' || true)
 if [ -n "$changed" ]; then
   # shellcheck disable=SC2086 # one path per word
-  step "$HOME/.cache/claude-scratch/tools/testbudget" run ds5-prepush -- npx vitest related --run $changed
+  step "$HOME/projects/tools-claude/scratch-tools/testbudget" run ds5-prepush -- npx vitest related --run $changed
   echo "pre-push: the related tests passed"
 fi
