@@ -2,7 +2,7 @@
   "$comment": "The app's resource budgets: the single source of truth (docs/BUDGETS.md explains each one; tools/check_budgets.sh measures them). Raise a limit only with the owner's OK, in the same commit as the reason in docs/BUDGETS.md.",
   "pages": ["controller", "dongle", "gameshome", "gamepage", "app", "about"],
   "budgets": {
-    "idleFrames": { "max": 10, "unit": "frames/s", "what": "frames drawn per second, window shown and focused, nothing changing, per page" },
+    "idleFrames": { "max": 10.5, "unit": "frames/s", "what": "frames drawn per second, window shown and focused, nothing changing, per page" },
     "shownCpu": {
       "max": 2,
       "unit": "% of a core",

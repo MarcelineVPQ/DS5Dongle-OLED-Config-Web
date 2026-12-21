@@ -90,6 +90,18 @@ export async function framesOver(page, secs, counts = null) {
   await finished;
   page.handlers.delete(h);
   if (counts) Object.assign(counts, frameCounts(events, secs));
+  // DS5_BUDGET_FRAMES=1 (a diagnosis, not a judgement): every frame interval
+  // more than 15 ms off the 100 ms tick, with when it came (s into the trace).
+  if (counts && process.env.DS5_BUDGET_FRAMES) {
+    // loop: NOT-WORTH — one trace's frames (hundreds), a diagnosis run by hand
+    const at = events
+      .filter((e) => e.name === "Display::DrawAndSwap")
+      .map((e) => e.ts)
+      .sort((a, b) => a - b);
+    // loop: NOT-WORTH — the same frames
+    counts.offBeat = at.slice(1).flatMap((t, i) => (Math.abs((t - at[i]) / 1000 - 100) > 15 ? [`${((t - at[0]) / 1e6).toFixed(2)}s:${Math.round((t - at[i]) / 1000)}ms`] : []));
+    counts.frames = at.length;
+  }
   const perS = framesBetweenMarks(events);
   // No marks in the trace: say so rather than judge a number that wasn't measured.
   if (perS === null) throw new Error("the frame trace has no start/end marks (console.timeStamp didn't reach it)");

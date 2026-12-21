@@ -27,6 +27,7 @@
 #   DS5_BUDGET_PAGES=controller,about tools/check_budgets.sh   only those pages
 #   DS5_BUDGET_KEEP=1 tools/check_budgets.sh                   leave the copy running
 #   DS5_BUDGET_PROFILES=0 tools/check_budgets.sh               no game profiles in the test library
+#   DS5_BUDGET_FRAMES=1 tools/check_budgets.sh                 also print every frame interval off the 100 ms tick (a diagnosis)
 #
 # The hidden stretch runs with Fake games off: the real running-game check
 # watches this PC's /proc (read-only, your own processes) against the test
