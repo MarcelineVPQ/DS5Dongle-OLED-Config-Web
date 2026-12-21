@@ -56,6 +56,13 @@ and decided), 0.9.5 can go stable.
 - [ ] **DualSense V2 (CFI-ZCT2W)** reconnect, if anyone has one (not blocking).
 - [ ] **Mac with an HDR display:** HDR lighting (nice to have, not blocking).
 
-## 6. Sign-off
+## 6. Code cleanup before stable
+
+- [ ] **Hard-code pass, both repos** (added 2026-12-21): a lister finds every version, build name, path, URL, repo
+      name and magic number written into the code instead of coming from data or config; each one gets a verdict
+      (OK with its reason, or fix), the fixes land in batches, and a gate keeps new ones out, like the loop and cache
+      passes.
+
+## 7. Sign-off
 
 - [ ] Owner's final QC sign-off: 0.9.5 goes stable.
