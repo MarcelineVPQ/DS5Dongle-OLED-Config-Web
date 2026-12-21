@@ -1,6 +1,6 @@
 # DRAFT — PR to awalol/DS5Dongle: update the OLED Edition entry
 
-**Status: draft, do not send yet.** Send after the stable 0.9.5 release, once
+**Status: draft, do not send yet.** Send after the stable 0.10.0 release, once
 Marcy has polished it. Before sending:
 
 - [ ] Final product name decided (see BACKLOG "Product name / branding"): keep

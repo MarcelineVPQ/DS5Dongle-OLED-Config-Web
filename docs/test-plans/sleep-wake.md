@@ -11,7 +11,7 @@ Two halves:
 - **Windows VM** (done, below): `tools/sleep_wake_vm.mjs`, the installed app
   and the simulated board, repeatable, run by an agent.
 - **Real hardware, Linux and Windows** (waits for the owner's pre-stable QC,
-  the "Release gate: hardware checks before 0.9.5 stable" row): the board,
+  the "Release gate: hardware checks before 0.10.0 stable" row): the board,
   a DualSense, real sleep. The steps are at the end.
 
 ## What a sleep looks like to the app

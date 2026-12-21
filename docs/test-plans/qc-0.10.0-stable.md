@@ -1,7 +1,7 @@
-# QC before 0.9.5 stable
+# QC before 0.10.0 stable
 
 The owner's hardware check of what shipped in the 0.9.5 dev builds but can't be tested without real hardware
-(BACKLOG: "Release gate: hardware checks before 0.9.5 stable"). Run it on 0.9.5-dev.24 or later, mostly in normal use:
+(BACKLOG: "Release gate: hardware checks before 0.10.0 stable"). Run it on the 0.10.0 build, mostly in normal use:
 tick a box when you've seen it work, note anything odd next to it. When every box in parts 1 to 4 is ticked (or noted
 and decided), 0.9.5 can go stable.
 
