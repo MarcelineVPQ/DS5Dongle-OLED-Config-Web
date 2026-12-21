@@ -7,14 +7,14 @@ and decided), 0.9.5 can go stable.
 
 ## 1. Your board and headset, in normal use (Linux)
 
-- [ ] **Update keeps your settings:** after updating the board to dev.24, your lightbar, slots and audio settings are
-      the same as before.
-- [ ] **Both ears** with the headset in, on Linux's default sound profile; plugging the headset in or out switches the
-      profile by itself.
-- [ ] **Headphone volume reaches full** at 100 % on the PC.
+- [x] **Update keeps your settings:** after updating the board to dev.24, your lightbar, slots and audio settings are
+      the same as before. _(owner, daily use, 2026-12-21)_
+- [x] **Both ears** with the headset in, on Linux's default sound profile; plugging the headset in or out switches the
+      profile by itself. _(owner, daily use, 2026-12-21)_
+- [x] **Headphone volume reaches full** at 100 % on the PC. _(owner, daily use, 2026-12-21)_
 - [ ] **Speaker level after a headset unplug** stays normal (not about half).
 - [ ] **Speaker plays both channels:** a sound panned hard left comes out of the controller's speaker; no garbled sound.
-- [ ] **Mic level and Echo cancellation** (the board's page) change what others hear.
+- [x] **Mic level and Echo cancellation** (the board's page) change what others hear. _(owner, daily use, 2026-12-21)_
 - [ ] **Mic not near-silent after a reboot, replug or firmware update** (levels stay where you set them).
 - [ ] **Mic delay stays low** in a long voice chat (no creeping lag), and the mic starts clean after a reopen (no old
       sound tail).
@@ -28,7 +28,7 @@ and decided), 0.9.5 can go stable.
 
 ## 2. Sleep and launchers (Linux)
 
-- [ ] **PC sleep:** the controller turns off when the PC sleeps, and the PS button wakes the PC.
+- [x] **PC sleep:** the controller turns off when the PC sleeps, and the PS button wakes the PC. _(owner, daily use, 2026-12-21)_
 - [ ] **After two sleep/wake cycles** the controller's audio and haptics still work.
 - [ ] **Heroic doesn't crash** when the app closes it.
 - [ ] **Board busy:** with another program holding the board, the app shows the plain "busy" notice and connects by
