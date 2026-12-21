@@ -165,7 +165,7 @@ describe("rates", () => {
     expect(framesBetweenMarks(events)).toBe(10);
     // Wherever the window starts (here 101 frames fall inside it), the rate is the frames' own.
     expect(framesBetweenMarks([...frames, mark(FRAME_MARKS.start, 49_000), mark(FRAME_MARKS.end, 10_051_000)])).toBe(10);
-    // One extra frame in 10 s on top of the 10 Hz steps still shows (and fails ≤ 10).
+    // One extra frame in 10 s on top of the 10 Hz steps still shows.
     const extra = { name: "Display::DrawAndSwap", ts: 5_120_000 };
     expect(framesBetweenMarks([...frames, extra, mark(FRAME_MARKS.start, 70_000), mark(FRAME_MARKS.end, 10_070_000)])).toBe(10.1);
     // The plain counts of the same trace, reported beside it: the whole trace
@@ -300,7 +300,9 @@ describe("judgeBudgets", () => {
     const lines = formatTable(rows).split("\n");
     expect(lines[0]).toMatch(/^Budget\s+Scope\s+Measured\s+Limit\s+Unit\s+Verdict$/);
     expect(lines).toHaveLength(rows.length + 2);
-    expect(lines.some((l) => /idle frames\s+controller\s+3\s+≤ 10\s+frames\/s\s+PASS/.test(l))).toBe(true);
+    // The limit comes from tools/budgets.json, the one place it is written.
+    const limit = String(config.budgets.idleFrames.max).replace(".", "\\.");
+    expect(lines.some((l) => new RegExp(`idle frames\\s+controller\\s+3\\s+≤ ${limit}\\s+frames/s\\s+PASS`).test(l))).toBe(true);
   });
 });
 
