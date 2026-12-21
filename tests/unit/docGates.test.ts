@@ -6,7 +6,7 @@ import * as gates from "../../tools/doc_gates.mjs";
 
 type Commit = { hash: string; subject: string; body: string; files: string[] };
 const g = gates as {
-  changelogProblems: (a: { changelog: string; commits: Commit[]; shipped: (f: string) => boolean }) => string[];
+  changelogProblems: (a: { changelog: string; commits: Commit[]; shipped: (f: string) => boolean; lastTag?: string | null }) => string[];
   SHIPPED: Record<"app" | "firmware", (f: string) => boolean>;
   refProblems: (docs: { name: string; text: string }[], ctx: object) => string[];
   versionProblems: (a: { version: string; changelog: string; firmwareChangelog?: string | null }) => string[];
@@ -40,6 +40,14 @@ describe("changelog gate", () => {
     const commits = [commit("docs(changelog): a1b2c3d's fix", ["CHANGELOG.md"], "", "ffff000011"), commit("fix(x): z", ["src/a.ts"])];
     expect(g.changelogProblems({ changelog: LOG, commits, shipped })).toEqual([]);
   });
+  it("takes the section of a release being prepared (newer than the last tag) for an empty [Unreleased]", () => {
+    const prepared = "# Changelog\n\n## [Unreleased]\n\n## [0.10.0] - 2026-12-21\n\n### Fixed\n\n- A thing.\n\n## [0.9.5-dev.23] - 2026-11-15\n\n- Old.\n";
+    const commits = [commit("fix(x): z", ["src/a.ts", "CHANGELOG.md"])];
+    expect(g.changelogProblems({ changelog: prepared, commits, shipped, lastTag: "v0.9.5-dev.23-oled-edition" })).toEqual([]);
+    // Already released (the newest section is the last tag's): [Unreleased] must say what changed.
+    expect(g.changelogProblems({ changelog: prepared, commits, shipped, lastTag: "v0.10.0-oled-edition" })[0]).toContain("[Unreleased] is empty");
+  });
+
   it("fails an empty [Unreleased] when user-facing work landed", () => {
     const empty = LOG.replace("### Fixed\n\n- A thing.\n", "");
     expect(g.changelogProblems({ changelog: empty, commits: [commit("fix(x): z", ["src/a.ts", "CHANGELOG.md"])], shipped })[0]).toContain("[Unreleased] is empty");

@@ -88,7 +88,7 @@ export function changelogSection(md, name) {
  * commits: [{ hash, subject, body, files }]; shipped(file) -> true for a file
  * that ships to users. -> problems ([] when every user-facing commit is in).
  */
-export function changelogProblems({ changelog, commits, shipped }) {
+export function changelogProblems({ changelog, commits, shipped, lastTag = null }) {
   // loop: NOT-WORTH — the commits since the last tag (tens)
   const user = commits.filter((c) => USER_COMMIT.test(c.subject) && c.files.some(shipped));
   const problems = [];
@@ -103,7 +103,11 @@ export function changelogProblems({ changelog, commits, shipped }) {
   // loop: NOT-WORTH — the problems x the commits since the tag (tens)
   const covered = (p) => commits.some((c) => c.files.includes("CHANGELOG.md") && `${c.subject}\n${c.body}`.includes(p.slice(0, 7)));
   const left = problems.filter((p) => !covered(p));
-  if (user.length > 0 && !changelogSection(changelog, "Unreleased")) {
+  // A release being prepared: its section is written, its tag isn't cut yet
+  // (a stable release has no [Unreleased] step in tools/release.sh).
+  const next = /^## \[(\d+\.\d+\.\d+[^\]]*)\]/m.exec(String(changelog ?? ""))?.[1];
+  const prepared = next && lastTag && compareVersions(next, lastTag) === 1 ? changelogSection(changelog, next) : null;
+  if (user.length > 0 && !changelogSection(changelog, "Unreleased") && !prepared) {
     left.push(`${user.length} user-facing commit(s) since the last release tag and CHANGELOG.md [Unreleased] is empty: say what changed for users there (Added / Changed / Fixed)`);
   }
   return left;
@@ -411,7 +415,7 @@ function gates(root, firmwareRoot) {
       const tag = lastTag(root);
       if (!tag) return { skip: "no release tag in this clone (a CI checkout needs fetch-depth: 0)" };
       const commits = commitsSince(root, tag);
-      return { problems: changelogProblems({ changelog: read("CHANGELOG.md"), commits, shipped: SHIPPED[kind] }), info: `${commits.length} commits since ${tag}` };
+      return { problems: changelogProblems({ changelog: read("CHANGELOG.md"), commits, shipped: SHIPPED[kind], lastTag: tag }), info: `${commits.length} commits since ${tag}` };
     },
     backlog() {
       if (kind !== "app") return { skip: "the one backlog (docs/BACKLOG.md) lives in the app repo" };
