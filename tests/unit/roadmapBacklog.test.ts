@@ -89,6 +89,7 @@ const BACKLOG_ROW: Record<string, string> = {
   "Gyro aiming outside Steam": "Games: gyro aiming",
   "Anti-cheat warnings": "Games: anti-cheat warnings",
   "Games with their own launcher": "Games: Linux sideloads in Heroic (own launcher)",
+  "Pick the Proton for each game": "Games: per-game Proton picker",
   "GameMode switch": "Games: GameMode switch",
   "Proton changes": 'About → "Proton changes" tab',
   "Quicker second start on Windows": "Windows: second launch slow",

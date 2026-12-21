@@ -130,12 +130,14 @@ beforeEach(() => {
 afterEach(() => rmSync(home, { recursive: true, force: true }));
 
 describe("which Proton builds honour PROTON_PREFER_SDL", () => {
-  it("our builds only from the .2 rebuild on (name or version file); stock always", () => {
+  it("our builds from the 11-7.2 rebuild and every newer GE version on (name or version file); stock always", () => {
     expect(honoursPreferSdl(OLD)).toBe(false);
     expect(honoursPreferSdl(OLD, "1791920210 GE-Proton11-7")).toBe(false);
     expect(honoursPreferSdl(FIXED)).toBe(true);
     expect(honoursPreferSdl("GE-Proton11-10.3-DualSense")).toBe(true);
-    expect(honoursPreferSdl("GE-Proton11-10-DualSense")).toBe(false); // a new GE version, not yet rebuilt
+    expect(honoursPreferSdl("GE-Proton11-19-DualSense")).toBe(true); // a newer GE version carries the fix
+    expect(honoursPreferSdl("GE-Proton12-1-DualSense")).toBe(true);
+    expect(honoursPreferSdl("GE-Proton10-34-DualSense")).toBe(false); // older than the fix
     expect(honoursPreferSdl(OLD, `1791920210 ${FIXED}`)).toBe(true); // renamed folder, marked build
     expect(honoursPreferSdl("GE-Proton10-34")).toBe(true);
     expect(honoursPreferSdl("Proton - Experimental")).toBe(true);

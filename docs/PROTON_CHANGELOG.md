@@ -1,12 +1,30 @@
 # DualSense Proton changelog
 
-Our Proton build for playing Windows games on Linux with a DualSense through the DS5 Dongle OLED Edition: [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) with a few DualSense fixes on top. Each build is named after the GE-Proton release it's based on, with `-DualSense` at the end; a rebuild of the same base adds `.2`, `.3`… (for example GE-Proton11-7.2-DualSense).
+Our Proton build for playing Windows games on Linux with a DualSense through the DS5 Dongle OLED Edition: [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) with a few DualSense fixes on top ([GE-Proton-DualSense](https://github.com/MarcelineVPQ/GE-Proton-DualSense)). Each build is named after the GE-Proton release it's based on, with `-DualSense` at the end; a rebuild of the same base adds `.2`, `.3`… (for example GE-Proton11-7.2-DualSense).
 
 GE-Proton itself already brings the DualSense's own features to games through Proton: the controller is read directly (hidraw), so games that support the DualSense get its adaptive triggers and haptic feedback, and it keeps working when the controller is plugged in or reconnects while a game runs. The notes below list only what our build changes on top of that.
 
+## GE-Proton11-19-DualSense - 2026-12-21
+
+Based on [GE-Proton11-19](https://github.com/GloriousEggroll/proton-ge-custom/releases/tag/GE-Proton11-19); the builds before it were on GE-Proton11-7. [Download](https://github.com/MarcelineVPQ/GE-Proton-DualSense/releases/tag/GE-Proton11-19-DualSense).
+
+### Changed
+
+- **Twelve GE-Proton releases newer.** Newer Wine, DXVK and vkd3d-proton, a Bluetooth DualSense shown to games as a wired controller with HD haptics, and many game fixes: see GE-Proton's release notes.
+- **The standard-gamepad route (`PROTON_PREFER_SDL=1`) is now partly GE-Proton's own.** GE-Proton keeps the DualSense on SDL with its own layout, the fix GE-Proton11-7.2-DualSense added. Our build keeps the parts GE-Proton doesn't have: stick up and down the right way round for games that read the controller through DirectInput or as a HID device, and rumble on that route.
+
+### Fixed
+
+- **Random crashes after long play sessions** in games that wake their threads very often (seen after about five and a half hours): a race in Wine's thread wake-up, fixed in Wine and included through the new base.
+
+### Known limits
+
+- Games that don't ask which controller it is show Xbox button prompts on the standard-gamepad route.
+- Steam and Heroic remember Proton by its folder name: games set to an older build keep using it until you pick GE-Proton11-19-DualSense for them.
+
 ## GE-Proton11-7.2-DualSense - 2026-10-13
 
-Based on GE-Proton11-7, like the build before it. [Download](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/proton-GE-Proton11-7.2-DualSense).
+Based on GE-Proton11-7, like the build before it. [Download](https://github.com/MarcelineVPQ/GE-Proton-DualSense/releases/tag/GE-Proton11-7.2-DualSense).
 
 ### Added
 
@@ -27,7 +45,7 @@ Based on GE-Proton11-7, like the build before it. [Download](https://github.com/
 
 ## GE-Proton11-7-DualSense - 2026-09-27
 
-Based on [GE-Proton11-7](https://github.com/GloriousEggroll/proton-ge-custom/releases/tag/GE-Proton11-7). [Download](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/releases/tag/proton-GE-Proton11-7-DualSense).
+Based on [GE-Proton11-7](https://github.com/GloriousEggroll/proton-ge-custom/releases/tag/GE-Proton11-7). [Download](https://github.com/MarcelineVPQ/GE-Proton-DualSense/releases/tag/GE-Proton11-7-DualSense).
 
 ### Fixed
 

@@ -364,6 +364,7 @@ export const ROADMAP: RoadmapItem[] = [
   { column: "planned", title: "Gyro aiming outside Steam", text: "Gyroscope aiming for Heroic and Lutris games, as Steam Input gives Steam games.", areas: ["games", "controller"] },
   { column: "planned", title: "Anti-cheat warnings", text: "A game's page says up front when its anti-cheat blocks Linux.", areas: ["games"], platform: "linux" },
   { column: "planned", title: "Games with their own launcher", text: "Heroic games that start through their own Linux launcher appear in the library too, with Play, play time and Trigger lab.", areas: ["games"], platform: "linux" },
+  { column: "planned", title: "Pick the Proton for each game", text: "Choose which Proton build each game uses from the Games page, for Steam, Heroic and games with their own launcher.", areas: ["games"], platform: "linux" },
   { column: "planned", title: "GameMode switch", text: "Turn on Feral GameMode for a game with one switch, with Undo.", areas: ["games"], platform: "linux" },
   {
     column: "planned",

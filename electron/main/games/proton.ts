@@ -80,6 +80,7 @@ export function protonBuilds(dir: string): string[] {
 export interface BuildName {
   ours: boolean; // one of our DualSense builds
   major: number; // GE-Proton major version, 0 when not a GE-Proton name
+  minor: number; // GE-Proton minor version, 0 when not a GE-Proton name
   revision: number; // our .N rebuild number (1 without one)
 }
 export function dualSenseBuild(name: string, versionText?: string | null): BuildName {
@@ -90,6 +91,7 @@ export function dualSenseBuild(name: string, versionText?: string | null): Build
     // loop: NOT-WORTH — 2 texts (name, version file)
     ours: texts.some((t) => /DualSense/i.test(t)),
     major: Number(first(/GE-Proton(\d+)/) ?? 0),
+    minor: Number(first(/GE-Proton\d+-(\d+)/) ?? 0),
     // loop: NOT-WORTH — 2 texts (name, version file)
     revision: Math.max(1, ...texts.map((t) => Number(/GE-Proton\d+-\d+\.(\d+)-DualSense\b/i.exec(t)?.[1] ?? 1))),
   };
@@ -97,12 +99,13 @@ export function dualSenseBuild(name: string, versionText?: string | null): Build
 
 // ---- PROTON_PREFER_SDL (standard gamepad for XInput-only games) ----
 // Our DualSense builds up to GE-Proton11-7-DualSense pass the DualSense raw
-// whatever the game asks for, so they ignore PROTON_PREFER_SDL; rebuilds
-// with a .2 or later revision (GE-Proton11-7.2-DualSense: folder name, or the
-// build's `version` file) honour it, as stock GE-Proton and Valve's Proton always have.
+// whatever the game asks for, so they ignore PROTON_PREFER_SDL. The fix came
+// with the GE-Proton11-7.2-DualSense rebuild (folder name, or the build's
+// `version` file) and is in every build on a newer GE version (GE carries it
+// upstream from GE-Proton11-19), as stock GE-Proton and Valve's Proton always have.
 export function honoursPreferSdl(name: string, versionText?: string | null): boolean {
   const b = dualSenseBuild(name, versionText);
-  return !b.ours || b.revision >= 2;
+  return !b.ours || b.revision >= 2 || b.major > 11 || (b.major === 11 && b.minor > 7);
 }
 
 // A build's `version` file ("<timestamp> <name>"), from the first of these
