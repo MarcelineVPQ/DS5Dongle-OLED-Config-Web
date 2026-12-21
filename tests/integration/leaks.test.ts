@@ -217,6 +217,7 @@ async function cycle(page: Page) {
   await page.use?.();
   act(() => root.render(null));
   await advance(AFTER_UNMOUNT_MS);
+  probe.prune();
 }
 
 const tally = (xs: string[]) => xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>());

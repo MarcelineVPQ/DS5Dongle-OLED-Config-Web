@@ -30,6 +30,10 @@ export interface LeakProbe {
   desktop(known?: Record<string, unknown>): Record<string, unknown>;
   // For a test to fire a desktop subscription (e.g. a tray command).
   emit(name: string, ...args: unknown[]): void;
+  // Forget listeners on elements that have left the document (call after an
+  // unmount): they go with their element, and keeping the entries would keep
+  // every unmounted page's DOM alive (50 mounts per page: gigabytes).
+  prune(): void;
   restore(): void;
 }
 
@@ -197,6 +201,10 @@ export function installLeakProbe(): LeakProbe {
         get: (t, p: string) => (/^on[A-Z]/.test(p) ? subscribe(p) : t[p] !== undefined ? t[p] : p in VALUES ? VALUES[p] : () => Promise.resolve({})),
       }),
     emit: (name, ...args) => subs.get(name)?.forEach((l) => l(...args)),
+    prune: () => {
+      // loop: test
+      for (let i = live.length - 1; i >= 0; i--) if (!holds(live[i]!)) live.splice(i, 1);
+    },
     restore: () => {
       proto.addEventListener = add;
       proto.removeEventListener = remove;
