@@ -6,6 +6,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-28
+
+A repair of 0.10.0. The board's firmware works exactly as in 0.10.0.
+
+### Fixed
+
+- **Linux: keyboard keys and the mouse from a button work in the released app** ([#30](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/issues/30)). The 0.10.0 app was packed without a part it needs to type them, and said "Keys and mouse couldn't start on this PC".
+- **Smaller downloads on Linux and Mac.** The 0.10.0 apps carried files they never use (the project's pictures, tests and documents).
+
 ## [0.10.0] - 2026-12-21
 
 ### Added

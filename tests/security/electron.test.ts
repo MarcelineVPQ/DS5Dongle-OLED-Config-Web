@@ -625,7 +625,8 @@ describe("debug entry points: off in released builds", () => {
 
   it("the inspect fuse is decided by the afterPack hook, never by the fixed list (flipped after it)", () => {
     const config = builderConfig();
-    expect(config.afterPack).toBe("./tools/inspect_fuse.mjs");
+    expect(config.afterPack).toBe("./tools/after_pack.mjs");
+    expect(readFileSync(new URL("../../tools/after_pack.mjs", import.meta.url), "utf8")).toContain("await inspectFuse(context);");
     expect(config.electronFuses).not.toHaveProperty("enableNodeCliInspectArguments");
   });
 
