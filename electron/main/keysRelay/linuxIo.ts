@@ -120,12 +120,14 @@ interface Libc {
   alloc(len: number): unknown;
   free(ptr: unknown): void;
   address(ptr: unknown): bigint;
-  view(ptr: unknown, len: number): Uint8Array;
+  // Copies out of and into unmanaged memory. Never koffi.view(): Electron forbids external buffers and ends the app.
+  read(ptr: unknown, len: number): Uint8Array;
+  fill(ptr: unknown, bytes: Uint8Array): void;
 }
 
 // cache: OK — key=none (libc never changes); invalidated=never; bound=one handle per app run
 let libcHandle: Promise<Libc> | null = null;
-async function loadLibc(): Promise<Libc> {
+export async function loadLibc(): Promise<Libc> {
   const koffi = (await import("koffi")).default;
   const libc = koffi.load("libc.so.6");
   const open = libc.func("int open(const char *path, int flags)");
@@ -148,14 +150,15 @@ async function loadLibc(): Promise<Libc> {
     alloc: (len) => koffi.alloc("uint8_t", len),
     free: (p) => koffi.free(p),
     address: (p) => koffi.address(p),
-    view: (p, len) => new Uint8Array(koffi.view(p, len)),
+    read: (p, len) => koffi.decode(p, "uint8_t", len) as Uint8Array,
+    fill: (p, bytes) => koffi.encode(p, "uint8_t", bytes, bytes.length),
   };
 }
 const libc = () => (libcHandle ??= loadLibc());
 
 const openFailure = (errno: number): OpenFailure => (errno === 13 /* EACCES */ || errno === 1 /* EPERM */ ? "noUsbAccess" : errno === 16 /* EBUSY */ ? "busy" : "failed");
 
-class UsbfsIn implements UsbIn {
+export class UsbfsIn implements UsbIn {
   private urb: unknown;
   private data: unknown;
   private submitted = false;
@@ -176,13 +179,13 @@ class UsbfsIn implements UsbIn {
 
   read(): Promise<ReadResult> {
     if (this.cancelled || this.closed) return Promise.resolve({ kind: "stopped" });
-    const u = this.c.view(this.urb, URB_SIZE);
-    u.fill(0);
-    const v = new DataView(u.buffer, u.byteOffset, URB_SIZE);
+    const u = new Uint8Array(URB_SIZE);
+    const v = new DataView(u.buffer);
     v.setUint8(0, URB_TYPE_INTERRUPT);
     v.setUint8(1, this.endpoint);
     v.setBigUint64(16, this.c.address(this.data), true);
     v.setInt32(24, REPORT_BUFFER, true);
+    this.c.fill(this.urb, u);
     if (this.c.ioctlPtr(this.fd, USBDEVFS.SUBMITURB, this.urb) !== 0) {
       // error: PASSES-ON — a refused submit is the board leaving (ENODEV/ESHUTDOWN); the relay stops and says so
       return Promise.resolve({ kind: "gone" });
@@ -194,11 +197,13 @@ class UsbfsIn implements UsbIn {
         this.submitted = false;
         // error: PASSES-ON — a failed reap is the board leaving (the fd and URB are ours and valid until close); the relay stops
         if (err || res !== 0) return resolve({ kind: this.cancelled ? "stopped" : "gone" });
-        const status = v.getInt32(4, true);
+        const reaped = this.c.read(this.urb, URB_SIZE);
+        const rv = new DataView(reaped.buffer, reaped.byteOffset, URB_SIZE);
+        const status = rv.getInt32(4, true);
         if (status === -ENOENT || this.cancelled) return resolve({ kind: "stopped" });
         if (status !== 0) return resolve({ kind: "gone" });
-        const n = Math.max(0, Math.min(REPORT_BUFFER, v.getInt32(28, true)));
-        resolve({ kind: "report", bytes: this.c.view(this.data, REPORT_BUFFER).slice(0, n) });
+        const n = Math.max(0, Math.min(REPORT_BUFFER, rv.getInt32(28, true)));
+        resolve({ kind: "report", bytes: this.c.read(this.data, REPORT_BUFFER).slice(0, n) });
       });
     });
   }

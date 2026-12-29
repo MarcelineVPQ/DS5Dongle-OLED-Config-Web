@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-29
+
+A repair of 0.10.1 for Linux. The board's firmware works exactly as in 0.10.0.
+
+### Fixed
+
+- **Linux: the app no longer closes when a controller connects while a button has a keyboard key or the mouse** ([#30](https://github.com/MarcelineVPQ/DS5Dongle-OLED-Edition/issues/30)). 0.10.1 read the board's keys in a way the app's own runtime forbids, so it crashed instead of typing them.
+
 ## [0.10.1] - 2026-12-28
 
 A repair of 0.10.0. The board's firmware works exactly as in 0.10.0.
